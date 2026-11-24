@@ -5,6 +5,8 @@ import type { DivisionEvent } from '../../../shared/types';
 import { useClub } from '../../api/queries';
 import { SHARE_LABEL, preloadVideo, shareVideo } from '../../lib/share-video';
 import { CinematicCelebration, cinematicFor } from './CinematicCelebration';
+import { FilmCelebration } from './FilmCelebration';
+import { filmFor } from './films';
 
 // Célébration d'une montée : jouée une fois par appareil à l'ouverture de l'app, rejouable depuis
 // Club › Progression. Un écran d'accroche demande un tap : les navigateurs ne laissent jouer le son
@@ -19,6 +21,8 @@ const FRESH_MS = 3 * 24 * 3_600_000;
 /** Une séquence avec voix off reste à l'affiche plus longtemps : tout le club doit la voir. */
 const FRESH_CINEMATIC_MS = 7 * 24 * 3_600_000;
 const REPLAY_EVENT = 'foodball:celebrate';
+/** Un film de montée s'ouvre à chaque lancement de l'app (une fois par lancement, pas à chaque page). */
+let filmShownThisLaunch = false;
 const CUES = [
   { at: 0, src: '/sons/whoosh.mp3', volume: 0.7 },
   { at: 1150, src: '/sons/impact.mp3', volume: 1 },
@@ -63,6 +67,14 @@ export function PromotionCelebration() {
   useEffect(() => {
     const latest = events?.[0];
     if (!latest || latest.kind !== 'promotion') return;
+    // Film de montée : à chaque ouverture de l'app, tant que cette montée est le dernier événement du club.
+    if (filmFor(latest)) {
+      if (filmShownThisLaunch) return;
+      filmShownThisLaunch = true;
+      setEvent(latest);
+      setAutoplay(false);
+      return;
+    }
     const fresh = cinematicFor(latest) ? FRESH_CINEMATIC_MS : FRESH_MS;
     if (Date.now() - Date.parse(latest.at) > fresh) return;
     if (read(SEEN_KEY) === String(latest.id)) return;
@@ -95,7 +107,7 @@ export function PromotionCelebration() {
       const found = events?.find((x) => x.id === (e as CustomEvent<number>).detail);
       if (!found) return;
       setEvent(found);
-      if (cinematicFor(found)) { setAutoplay(true); return; }
+      if (filmFor(found) || cinematicFor(found)) { setAutoplay(true); return; }
       start(!muted);
     };
     window.addEventListener(REPLAY_EVENT, onReplay);
@@ -120,7 +132,8 @@ export function PromotionCelebration() {
   useEffect(() => stopSounds, [stopSounds]);
 
   // La vidéo se charge pendant la séquence : au tap sur « Partager », le fichier est prêt.
-  const video = event ? cinematicFor(event)?.video : undefined;
+  const film = filmFor(event);
+  const video = film?.video ?? (event ? cinematicFor(event)?.video : undefined);
   useEffect(() => { if (video) void preloadVideo(video).catch(() => {}); }, [video]);
 
   if (!event) return null;
@@ -134,7 +147,7 @@ export function PromotionCelebration() {
   };
 
   const share = async () => {
-    const text = `${club.data?.name ?? 'Le club'} monte en ${to} !`;
+    const text = film ? `${club.data?.name ?? 'Le club'} : ${film.title.toLowerCase()} !` : `${club.data?.name ?? 'Le club'} monte en ${to} !`;
     if (video) {
       setShared('Préparation…');
       setShared(SHARE_LABEL[await shareVideo(video, { title: 'Promus !', text })]);
@@ -151,6 +164,21 @@ export function PromotionCelebration() {
       // Partage annulé par l'utilisateur : rien à signaler.
     }
   };
+
+  if (film) {
+    return (
+      <FilmCelebration
+        key={`${event.id}-${autoplay ? 'tap' : 'open'}`}
+        film={film}
+        autoplay={autoplay}
+        muted={muted}
+        onToggleMute={toggleMute}
+        onClose={close}
+        onShare={() => void share()}
+        shareLabel={shared}
+      />
+    );
+  }
 
   const script = cinematicFor(event);
   if (script) {

@@ -424,3 +424,26 @@ body.fc-celeb-open { overflow: hidden; }
 .fc-promo-video-share svg { width: 22px; height: 22px; }
 .fc-promo-video-play:hover, .fc-promo-video-share:hover, .fc-promo-video-play:focus-visible, .fc-promo-video-share:focus-visible { filter: brightness(1.12); }
 @media (prefers-reduced-motion: reduce) { .fc-promo-video-play::after { animation: none; } }
+
+/* ---------- Film de montée (vidéo finie, plein écran) : FilmCelebration.tsx ---------- */
+.fc-film { background: #0b0b0a; }
+.fc-film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0b0b0a; opacity: 0; }
+.fc-film-video.is-on { opacity: 1; }
+.fc-film-intro { z-index: 2; }
+.fc-film-intro > *:not(.fc-film-poster) { position: relative; z-index: 1; }
+.fc-film-poster { position: absolute; inset: -24px; background: center / cover no-repeat; filter: blur(14px) brightness(.42); z-index: 0; }
+.fc-film-end { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 10px; padding: 0 20px; }
+.fc-film-cta { min-height: 52px; border: 0; cursor: pointer; background: #16aa87; color: #0b0b0a; font: 900 18px/1 var(--fc-display); letter-spacing: .06em; text-transform: uppercase; }
+.fc-film-row { display: flex; gap: 10px; }
+.fc-film-ghost { flex: 1; min-height: 46px; cursor: pointer; border: 1px solid rgba(242,244,248,.4); background: rgba(11,11,10,.6); color: var(--fc-craie); font: 800 14px/1 var(--fc-display); letter-spacing: .08em; text-transform: uppercase; }
+.fc-film-cta:focus-visible, .fc-film-ghost:focus-visible { outline: 2px solid #fbf8f2; outline-offset: 3px; }
+
+/* Accueil : le tile prend l'image du film et le vert du club */
+.fc-promo-video.has-film .fc-promo-video-play { color: #fbf8f2; box-shadow: inset 0 0 0 1px rgba(22,170,135,.55);
+  background: linear-gradient(90deg, rgba(15,42,30,.97) 0%, rgba(15,42,30,.82) 52%, rgba(15,42,30,.25) 100%), var(--film-poster) right 30% / cover no-repeat; }
+.fc-promo-video.has-film .fc-promo-video-ring { background: conic-gradient(#0f2a1e, #16aa87, #7be0c4, #16aa87, #0f2a1e); }
+.fc-promo-video.has-film .fc-promo-video-ring svg { background: #0f2a1e; color: #7be0c4; }
+.fc-promo-video.has-film .fc-promo-video-copy small { color: #7be0c4; }
+.fc-promo-video.has-film .fc-promo-video-copy b { background: none; -webkit-background-clip: initial; background-clip: initial; color: #fbf8f2; }
+.fc-promo-video.has-film .fc-promo-video-copy span { color: #cfe9df; }
+.fc-promo-video.has-film .fc-promo-video-share { background: #0f2a1e; box-shadow: inset 0 0 0 1px rgba(22,170,135,.55); color: #7be0c4; }

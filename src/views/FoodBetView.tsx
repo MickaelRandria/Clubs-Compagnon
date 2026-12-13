@@ -15,7 +15,7 @@ import { frNum } from '../lib/format';
 import { usePageTitle } from '../lib/hooks';
 import '../styles/foodbet.css';
 
-// FoodBet : le pari du club, en plein écran. On parie sur toute la session de la soirée, quel que
+// FoodBet : le pari du club, en écrans pleins posés entre l'en-tête et la barre d'onglets. On parie sur toute la session de la soirée, quel que
 // soit le nombre de matchs. Quatre phases, toujours visibles en haut : 1 Paris (le ticket),
 // 2 Session (suivi en direct), 3 Vote (le Crack de la soirée), 4 Résultats. L'admin fait avancer
 // les phases depuis un panneau en bas de l'écran. Règles : drizzle/0017 à 0025.
@@ -723,7 +723,7 @@ export function FoodBetView() {
 
   return createPortal(
     <FoodBetCtx.Provider value={{ state, close, preview: status.access === 'preview', adminOpen, setAdminOpen }}>
-      <div className="fb" role="dialog" aria-modal="true" aria-label="FoodBet">{content}</div>
+      <div className="fb tb-fb" role="region" aria-label="FoodBet">{content}</div>
     </FoodBetCtx.Provider>,
     document.body,
   );

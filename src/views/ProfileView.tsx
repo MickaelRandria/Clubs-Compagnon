@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import type { ClubProfile } from '../../shared/profile';
 import type { Account } from '../../server/auth-http';
 import { useMe } from '../api/auth';
@@ -10,7 +10,8 @@ import { AccountChip, SignInButton, SignInNotice } from '../components/fc27/Sign
 import { ActionFeedback } from '../components/fc27/FC27Dialog';
 import { MyPlayerCard } from '../components/players/MyPlayerCard';
 import { PlayerClaimAdmin } from '../components/players/PlayerClaimAdmin';
-import { Glyph } from '../components/ui/Glyph';
+import { useCoach } from '../components/coach/CoachContext';
+import { HRow, Line } from '../components/tribune/bits';
 import { usePageTitle } from '../lib/hooks';
 import { photoOf } from '../lib/player-photos';
 import { POS_LABEL } from '../lib/labels';
@@ -103,42 +104,36 @@ function ProfileContent({ profile, account, spotify }: { profile: ClubProfile; a
       </>}
       <ActionFeedback error={mutation.error} />
     </section>}
-    <div className="profile-shortcuts"><Link to="/musique">Musique du lobby · rechercher et ajouter un morceau ↗</Link><Link to="/joueurs">L’effectif et ses statistiques ↗</Link><Link to="/fc27?vue=fiche">Préparer mon joueur FC 27 ↗</Link></div>
+    <Shortcuts />
     {profile.isAdmin && <LobbyAdmin result={spotify} />}
     {profile.isAdmin && <PlayerClaimAdmin claims={profile.adminClaims} />}
   </>;
 }
 
+/** Raccourcis du profil, en lignes tribune. */
+function Shortcuts() {
+  const { openCoach } = useCoach();
+  return <div className="tb-stack">
+    <Line to="/fc27" title="Saison FC 27" sub="Ma préparation et le rapport" />
+    <Line to="/musique" title="Musique du lobby" sub="Rejoindre la Jam ou ajouter un titre" />
+    <Line to="/paris" title="Ticket de la soirée" sub="FoodBet · paris en crédits virtuels" />
+    <Line onClick={() => openCoach()} title="Coach IA" sub="Poser une question sur le club" />
+  </div>;
+}
+
 export function ProfileView() {
   usePageTitle('Mon profil');
-  const navigate = useNavigate();
   const me = useMe();
   const profile = useProfile();
   const [params] = useSearchParams();
   const account = me.data?.signedIn ? me.data.account : null;
 
-  const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
-  };
-
   return (
-    <div className="fc-view profile-view">
-      <button type="button" onClick={handleBack} className="fc-back">
-        <Glyph name="back" /> Retour
-      </button>
-      <header className="profile-heading">
-        <div>
-          <p className="profile-eyebrow">Le club, à ton nom</p>
-          <h1 className="fc-title">Mon profil</h1>
-        </div>
-        <AccountChip />
-      </header>
+    <div className="fc-view profile-view tb-stack">
+      <HRow as="h1" title="Mon profil" aside={account ? 'Compte Discord' : 'Non connecté'} />
+      <div className="tb-fc27-bar"><AccountChip /></div>
     <SignInNotice reason={params.get('connexion')} />
-    {me.isLoading ? <p role="status">Chargement de ton compte…</p> : !account ? <section className="profile-panel"><h2>Retrouve ton joueur Club Pro</h2><p>Connecte-toi avec Discord, choisis ton joueur et fais valider la correspondance par un administrateur.</p><SignInButton /></section>
+    {me.isLoading ? <p role="status">Chargement de ton compte…</p> : !account ? <><section className="profile-panel tb-panel"><h2>Retrouve ton joueur Club Pro</h2><p>Connecte-toi avec Discord, choisis ton joueur et fais valider la correspondance par un administrateur.</p><SignInButton className="tb-primary" /></section><Shortcuts /></>
       : !profile.data ? <section className="profile-panel">{profile.isError ? <><p role="alert">{profile.error.message}</p><button className="profile-button" onClick={() => void profile.refetch()}>Réessayer</button></> : <p role="status">Chargement de ton profil…</p>}</section>
         : <>{profile.isError && <p className="profile-notice" role="alert">Actualisation impossible. Les dernières informations restent affichées.</p>}<ProfileContent key={account.id} profile={profile.data} account={account} spotify={params.get('spotify')} /></>}
   </div>);

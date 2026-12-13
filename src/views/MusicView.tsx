@@ -4,6 +4,7 @@ import type { LobbyConsole, LobbyPlayback, LobbyTrack, SpotifyCommand } from '..
 import { useMe } from '../api/auth';
 import { useLobbyConsole, useLobbySearch, useLobbyVisibility, useSpotifyControl, useSpotifyQueue } from '../api/bets';
 import { SignInButton } from '../components/fc27/SignIn';
+import { HRow } from '../components/tribune/bits';
 import { usePageTitle } from '../lib/hooks';
 import '../styles/music.css';
 
@@ -142,9 +143,8 @@ export function MusicView() {
   usePageTitle('Musique du lobby');
   const me = useMe();
   const accountId = me.data?.signedIn ? me.data.account.id : null;
-  return <div className="fc-view lm-view">
-    <Link className="lm-back" to="/">← Retour au club</Link>
-    <header className="lm-heading"><p className="lm-eyebrow">Le son du club</p><h1 className="fc-title">Musique du lobby</h1><p>Le prochain morceau de la soirée se prépare ici.</p></header>
-    {me.isPending ? <p role="status">Vérification de ton compte…</p> : me.isError ? <section className="lm-panel"><p role="alert">{me.error.message}</p><button className="lm-button" onClick={() => void me.refetch()}>Réessayer</button></section> : accountId === null ? <section className="lm-panel"><h2>Choisis le prochain son</h2><p className="lm-copy">Connecte-toi avec Discord pour rechercher des morceaux et les ajouter à la file de l’hôte.</p><SignInButton className="lm-button" /></section> : <MusicConsole key={accountId} accountId={accountId} />}
+  return <div className="fc-view lm-view tb-stack">
+    <HRow as="h1" title="Musique" aside="Lobby" />
+    {me.isPending ? <p role="status">Vérification de ton compte…</p> : me.isError ? <section className="lm-panel"><p role="alert">{me.error.message}</p><button className="lm-button" onClick={() => void me.refetch()}>Réessayer</button></section> : accountId === null ? <section className="lm-panel"><h2>Choisis le prochain son</h2><p className="lm-copy">Connecte-toi avec Discord pour rechercher des morceaux et les ajouter à la file de l’hôte.</p><SignInButton className="tb-primary" /></section> : <MusicConsole key={accountId} accountId={accountId} />}
   </div>;
 }

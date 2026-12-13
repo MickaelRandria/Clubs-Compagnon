@@ -23,4 +23,5 @@ await save('club', club);
 await save('members', members);
 await save('matches', matches);
 await save('fc27', fc27);
+await save('course', await get('/api/matches?vue=course'));
 for (const match of matches as { id: number }[]) await save(`matches/${match.id}`, await get(`/api/matches/${match.id}`));

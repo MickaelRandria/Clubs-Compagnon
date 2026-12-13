@@ -37,6 +37,8 @@ import './styles/fifa17.css';
 // Progression en division et célébration de montée : s'appuie sur la matière FIFA 17.
 import './styles/division.css';
 import './styles/cinematic.css';
+// Course au classement (/club/course) : classes cr-, matière propre, après le thème.
+import './styles/course.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

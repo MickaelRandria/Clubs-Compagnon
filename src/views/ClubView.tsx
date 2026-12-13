@@ -5,6 +5,7 @@ import { levelDivision, SR_DIVISIONS, SR_SURVEY_DATE, SR_TOP100, SR_WORLD_BEST, 
 import type { Club, Match } from '../../shared/types';
 import { useClub, useMatches } from '../api/queries';
 import { AveragesTile } from '../components/stats/AveragesTile';
+import { CourseSection } from '../components/course/CourseSection';
 import { ProgressionSection } from '../components/division/ProgressionSection';
 import { CareerTile } from '../components/stats/CareerTile';
 import { GoalsChart } from '../components/stats/GoalsChart';
@@ -20,6 +21,7 @@ export const CLUB_SECTIONS = [
   { id: 'progression', label: 'Progression' },
   { id: 'niveau', label: 'Niveau' },
   { id: 'bilan', label: 'Bilan' },
+  { id: 'course', label: 'Course' },
   { id: 'identite', label: 'Identité' },
 ] as const;
 type SectionId = (typeof CLUB_SECTIONS)[number]['id'];
@@ -27,10 +29,10 @@ type SectionId = (typeof CLUB_SECTIONS)[number]['id'];
 /** Anciennes ancres de la page unique (liens partagés, /stats) → sous-page qui les contient. */
 const LEGACY: Record<string, SectionId> = {
   progression: 'progression', niveau: 'niveau', classement: 'niveau', adversaires: 'niveau',
-  bilan: 'bilan', palmares: 'bilan', identite: 'identite',
+  bilan: 'bilan', palmares: 'bilan', course: 'course', identite: 'identite',
 };
 
-/** Club : un sommaire en tuiles, puis une sous-page par thème (progression, niveau, bilan, identité). */
+/** Club : un sommaire en tuiles, puis une sous-page par thème (progression, niveau, bilan, course, identité). */
 export function ClubView() {
   const { section } = useParams();
   const { hash } = useLocation();
@@ -64,6 +66,7 @@ export function ClubView() {
             {current.id === 'progression' && <ProgressionSection club={c} matches={matches.data!} />}
             {current.id === 'niveau' && <><Level club={c} /><Ranking club={c} /><Rivals club={c} /></>}
             {current.id === 'bilan' && <><Record club={c} matches={matches.data!} /><Honours club={c} /></>}
+            {current.id === 'course' && <CourseSection />}
             {current.id === 'identite' && <Identity club={c} />}
           </div>
         );
@@ -88,6 +91,7 @@ function ClubHub({ club: c }: { club: Club }) {
     { id: 'progression', label: 'Progression', ...progress },
     { id: 'niveau', label: 'Niveau', value: `${c.skillRating}`, sub: `Skill rating${level === null ? '' : ` · niveau ${divisionLabel(level)}`} · classement, adversaires` },
     { id: 'bilan', label: 'Bilan', value: `${c.gamesPlayed} matchs`, sub: `${c.wins} V · ${c.draws} N · ${c.losses} D · palmarès` },
+    { id: 'course', label: 'Course', value: 'Qui mène ?', sub: 'Buts, passes D. et victoires en courbes · forme du club' },
     ...(hasIdentity(c) ? [{ id: 'identite', label: 'Identité', value: c.stadium ?? 'Maillots', sub: c.kits ? 'Stade et maillots' : 'Stade' }] : []),
   ];
   return (

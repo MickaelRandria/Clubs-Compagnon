@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 
-const CLUB_LABELS: Record<string, string> = { progression: 'Progression', niveau: 'Niveau', bilan: 'Bilan', identite: 'Identité' };
+const CLUB_LABELS: Record<string, string> = { progression: 'Progression', niveau: 'Niveau', bilan: 'Bilan', course: 'Course', identite: 'Identité' };
 
 interface Crumb {
   label: string;

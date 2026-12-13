@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CourseData } from '../../shared/course';
 import type { NewMatchNote } from '../../shared/notes';
 import type { Club, Match, MatchDetail, MatchNote, Member } from '../../shared/types';
 import { ApiError, apiRequest } from './client';
@@ -11,7 +12,10 @@ export const useMembers = () => useQuery({ queryKey: ['members'], queryFn: () =>
 
 export const useMatches = () => useQuery({ queryKey: ['matches'], queryFn: () => apiRequest<Match[]>('/api/matches') });
 
-export const useMatchDetail = (matchId: number) =>
+/** Toute la saison, match par match, pour la course au classement. */
+export const useCourse = () => useQuery({ queryKey: ['course'], queryFn: () => apiRequest<CourseData>('/api/matches?vue=course') });
+
+export const useMatchDetail =(matchId: number) =>
   useQuery({
     queryKey: ['match', matchId],
     queryFn: () => apiRequest<MatchDetail>(`/api/matches/${matchId}`),

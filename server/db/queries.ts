@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, getTableColumns, isNotNull, lte, sql } from 'drizzle-orm';
 import type { ClubMatch } from 'proclubs-sdk';
+import { teamController, type CourseData, type CourseLine } from '../../shared/course.js';
 import type { NewMatchNote } from '../../shared/notes.js';
 import { opponentStrength } from '../../shared/skill-rating.js';
 import type { Club, Match, MatchDetail, MatchNote, Member } from '../../shared/types.js';
@@ -148,6 +149,60 @@ export async function fetchMembers(): Promise<Member[]> {
     ...memberExtras(m.eaRaw),
     form: form.get(m.gamertag) ?? [],
   }));
+}
+
+/** La saison entière, match par match, pour la course au classement (/club/course). */
+export async function fetchCourse(): Promise<CourseData> {
+  await syncFromEa();
+  const club = await requireClub();
+  const db = getDb();
+  const [rows, roster] = await Promise.all([
+    db
+      .select({
+        id: matches.id, playedAt: matches.playedAt, opponent: matches.opponentName, goalsFor: matches.goalsFor,
+        goalsAgainst: matches.goalsAgainst, result: matches.result, type: matches.type, opponentQuit: matches.opponentQuit,
+        playerStats: matches.playerStats,
+        // Temps de jeu des matchs abandonnés, pour ramener leurs passes à un match complet. Seuls ces matchs
+        // ouvrent `ea_raw` (le CASE n'évalue pas la sous-requête ailleurs), et seul un nombre en sort.
+        seconds: sql<number | null>`case when ${matches.opponentQuit} then (
+          select max((v->>'secondsPlayed')::int) from jsonb_each(${matches.eaRaw}->'players'->${club.eaClubId}::text) as e(k, v)
+        ) end`,
+      })
+      .from(matches)
+      .where(eq(matches.clubId, club.id))
+      .orderBy(asc(matches.playedAt)),
+    db.select({ id: members.id, gamertag: members.gamertag }).from(members).where(eq(members.clubId, club.id)),
+  ]);
+  const memberIds = new Map(roster.map((m) => [m.gamertag, m.id]));
+  const players: CourseData['players'] = [];
+  const index = new Map<string, number>();
+  const indexOf = (gamertag: string) => {
+    let i = index.get(gamertag);
+    if (i === undefined) {
+      i = players.push({ gamertag, memberId: memberIds.get(gamertag) ?? null }) - 1;
+      index.set(gamertag, i);
+    }
+    return i;
+  };
+  return {
+    players,
+    matches: rows.map((m) => {
+      const sheet = m.playerStats ?? [];
+      const controller = teamController(sheet, m.seconds === null ? null : Number(m.seconds));
+      return {
+        id: m.id,
+        playedAt: m.playedAt.toISOString(),
+        opponent: m.opponent,
+        goalsFor: m.goalsFor,
+        goalsAgainst: m.goalsAgainst,
+        result: m.result,
+        type: m.type,
+        opponentQuit: m.opponentQuit === true,
+        controller: controller < 0 ? -1 : indexOf(sheet[controller].gamertag),
+        lines: sheet.map((p): CourseLine => [indexOf(p.gamertag), p.goals, p.assists, p.passAttempts, p.passesMade, p.shots]),
+      };
+    }),
+  };
 }
 
 export async function fetchMatches(limit: number): Promise<Match[]> {

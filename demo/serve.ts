@@ -192,6 +192,7 @@ function betsState(scene: Scene, admin: boolean): BetsState {
 function answer(path: string, scene: Scene, admin: boolean, music: MusicScene, host: boolean, query: URLSearchParams): [number, unknown] | undefined {
   if (path === '/api/club') return [200, read('club')];
   if (path === '/api/members') return [200, members];
+  if (path === '/api/matches' && query.get('vue') === 'course') return [200, read('course')];
   if (path === '/api/matches') return [200, matches];
   if (path === '/api/fc27') return [200, read('fc27')];
   if (path === '/api/fc27/report') return [200, { available: false, reason: 'not-configured' }];

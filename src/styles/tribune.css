@@ -50,7 +50,7 @@
 .tb-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; margin-bottom: 7px; padding-right: 12px; background: #061533ec; color: var(--tb-sky);
   font: 700 1rem/1 var(--fc-display); text-transform: uppercase; letter-spacing: .035em; }
 .tb-sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-back { min-height: 44px; padding: 0 14px; background: #1a3883; color: #fff; border: 0; font: inherit; cursor: pointer; }
+.tb-back { min-height: 44px; padding: 0 14px; background: #1a3883; color: #fff; border: 0; font: inherit; text-transform: uppercase; cursor: pointer; }
 
 /* Barre basse : cinq onglets */
 .tb-app .fc-bottom-nav.tb-nav { display: flex; position: fixed; left: 50%; right: auto; bottom: 0; transform: translateX(-50%); width: min(100%, var(--tb-col)); z-index: 35;

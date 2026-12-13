@@ -21,6 +21,7 @@ export const router = createBrowserRouter([
       { path: '/profil', lazy: async () => ({ Component: (await import('./views/ProfileView')).ProfileView }) },
       { path: '/musique', lazy: async () => ({ Component: (await import('./views/MusicView')).MusicView }) },
       { path: '/matchs', lazy: async () => ({ Component: (await import('./views/MatchesView')).MatchesView }) },
+      { path: '/matchs/archives', lazy: async () => ({ Component: (await import('./views/ArchivesView')).ArchivesView }) },
       { path: '/matchs/:id', lazy: async () => ({ Component: (await import('./views/MatchDetailView')).MatchDetailView }) },
       { path: '/playoffs', lazy: async () => ({ Component: (await import('./views/PlayoffsView')).PlayoffsView }) },
       { path: '/fc27', lazy: async () => ({ Component: (await import('./views/FC27View')).FC27View }) },

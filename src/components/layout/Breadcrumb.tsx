@@ -1,44 +1,38 @@
-import { Link, useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
-const CLUB_LABELS: Record<string, string> = { progression: 'Progression', niveau: 'Niveau', bilan: 'Bilan', course: 'Course', identite: 'Identité' };
+const CLUB_LABELS: Record<string, string> = { progression: 'Progression', niveau: 'Niveau', bilan: 'Bilan', course: 'Course', identite: 'Identité', fc27: 'Saison FC 27' };
 
-interface Crumb {
-  label: string;
-  to?: string;
-}
-
-/** Fil d'Ariane façon FIFA 17 (« PLAY › NEW CAREER »), déduit de l'adresse. */
-function crumbsFor(pathname: string): Crumb[] {
-  if (/^\/matchs\/[^/]+/.test(pathname)) return [{ label: 'Matchs', to: '/matchs' }, { label: 'Fiche du match' }];
+/** Titre de la sous-page et page parente, déduits de l'adresse. Rien sur les cinq onglets. */
+export function subPageOf(pathname: string): { title: string; parent: string } | null {
+  if (pathname === '/matchs/archives') return { title: 'Archives', parent: '/matchs' };
+  if (/^\/matchs\/[^/]+/.test(pathname)) return { title: 'Feuille de match', parent: '/matchs' };
   const club = pathname.match(/^\/club\/([^/]+)/);
-  if (club) return [{ label: 'Club', to: '/club' }, { label: CLUB_LABELS[club[1]] ?? 'Club' }];
-  if (/^\/joueurs\/[^/]+/.test(pathname)) return [{ label: 'Effectif', to: '/joueurs' }, { label: 'Fiche joueur' }];
+  if (club) return { title: CLUB_LABELS[club[1]] ?? 'Club', parent: '/club' };
+  if (/^\/joueurs\/[^/]+/.test(pathname)) return { title: 'Fiche joueur', parent: '/joueurs' };
   switch (pathname) {
-    case '/': return [{ label: 'Accueil' }];
-    case '/matchs': return [{ label: 'Matchs' }];
-    case '/joueurs': return [{ label: 'Effectif' }];
-    case '/club': return [{ label: 'Club' }];
-    case '/playoffs': return [{ label: 'Club', to: '/club' }, { label: 'Nuit Inhouse 1' }];
-    case '/profil': return [{ label: 'Mon profil' }];
-    case '/musique': return [{ label: 'Musique du lobby' }];
-    case '/paris': return [{ label: 'FoodBet' }];
-    case '/fc27': return [{ label: 'Saison' }, { label: 'FC 27' }];
-    default: return [];
+    case '/playoffs': return { title: 'Nuit Inhouse', parent: '/club' };
+    case '/profil': return { title: 'Mon profil', parent: '/' };
+    case '/musique': return { title: 'Musique', parent: '/' };
+    case '/fc27': return { title: 'Saison FC 27', parent: '/club' };
+    default: return null;
   }
 }
 
+/** Barre « Retour » des sous-pages : revient à l'écran précédent, ou à la page parente si on arrive par un lien. */
 export function Breadcrumb() {
-  const crumbs = crumbsFor(useLocation().pathname);
-  if (crumbs.length === 0) return null;
-
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const sub = subPageOf(pathname);
+  if (!sub) return null;
+  const back = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate(sub.parent);
+  };
   return (
-    <nav className="fc-crumb" aria-label="Fil d'Ariane">
-      {crumbs.map((crumb, i) => (
-        <span key={crumb.label} className="fc-crumb-item">
-          {i > 0 && <span className="fc-crumb-sep" aria-hidden="true">›</span>}
-          {crumb.to ? <Link to={crumb.to}>{crumb.label}</Link> : <span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{crumb.label}</span>}
-        </span>
-      ))}
+    <nav className="tb-sub" aria-label="Navigation">
+      <button type="button" className="tb-back" onClick={back}>Retour</button>
+      <span>{sub.title}</span>
     </nav>
   );
 }

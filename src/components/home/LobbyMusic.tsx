@@ -10,7 +10,7 @@ const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); re
  * « En ce moment dans le lobby » : le titre Spotify en cours chez l'hôte, et le bouton pour rejoindre
  * la Jam. N'apparaît que pendant qu'un titre joue. `compact` : la version de la salle d'attente FoodBet.
  */
-export function LobbyMusic({ compact = false }: { compact?: boolean }) {
+export function LobbyMusic({ compact = false, variant }: { compact?: boolean; variant?: 'line' }) {
   const music = useLobbyMusic();
   const [now, setNow] = useState(() => Date.now());
   const playing = music.isError ? null : music.data?.playing;
@@ -31,6 +31,17 @@ export function LobbyMusic({ compact = false }: { compact?: boolean }) {
   </a>;
   const live = <span className="lb-live"><span className="lb-eq" aria-hidden="true"><i /><i /><i /></span>{compact ? 'Dans le lobby' : 'En ce moment dans le lobby'}</span>;
   const spotify = <a className="lb-spotify" href={trackUrl} target="_blank" rel="noreferrer" aria-label="Ouvrir dans Spotify"><img src="/images/ui/spotify-logo.svg" alt="Spotify" /></a>;
+  if (variant === 'line') {
+    // Accueil tribune : une seule ligne, pochette, titre et la Jam à portée de pouce.
+    return <section className="tb-music" aria-label="Musique du lobby">
+      <Link to="/musique" className="tb-music-main">
+        {playing.cover ? <img src={playing.cover} alt="" /> : <img src="/images/tribune/cover.svg" alt="" />}
+        <span><span className="tb-music-kicker"><span className="lb-eq" aria-hidden="true"><i /><i /><i /></span>Jam du lobby</span>
+          <strong>{playing.title}</strong><small>{playing.artist}</small></span>
+      </Link>
+      {jam && <a className="tb-join" href={jam} target="_blank" rel="noreferrer">Rejoindre</a>}
+    </section>;
+  }
   if (compact) {
     return <section className="lb lb--compact" aria-label="Musique du lobby">
       {cover}

@@ -1,6 +1,5 @@
 import { NavLink, useLocation } from 'react-router';
 import { useBetsStatus } from '../../api/bets';
-import { useFC27 } from '../../api/fc27';
 import { Glyph, type GlyphName } from '../ui/Glyph';
 
 interface NavItem {
@@ -8,63 +7,48 @@ interface NavItem {
   label: string;
   glyph: GlyphName;
   end?: boolean;
+  /** Préfixes d'adresses qui appartiennent aussi à cet onglet. */
+  also?: string[];
 }
 
+// Cinq onglets fixes (refonte tribune) : FC 27 vit désormais dans Club et dans le profil.
 const ITEMS: NavItem[] = [
-  { to: '/', label: 'Accueil', glyph: 'home', end: true },
+  { to: '/', label: 'Accueil', glyph: 'home', end: true, also: ['/profil', '/musique'] },
   { to: '/matchs', label: 'Matchs', glyph: 'ball' },
   { to: '/joueurs', label: 'Effectif', glyph: 'users' },
-  { to: '/club', label: 'Club', glyph: 'shield' },
+  { to: '/club', label: 'Club', glyph: 'shield', also: ['/fc27', '/playoffs'] },
+  { to: '/paris', label: 'FoodBet', glyph: 'coin' },
 ];
 
-/**
- * Barre de navigation basse (Mobile First Companion App)
- * Optimisée pour la zone du pouce, avec icônes FIFA 20, retours tactiles et tap-to-top.
- */
+/** Barre basse à cinq destinations, toujours les mêmes, à portée de pouce. */
 export function BottomNav() {
   const location = useLocation();
-  const preparation = useFC27();
-  const showFC27 = preparation.data?.campaign.status !== 'archived';
   const bets = useBetsStatus().status;
-  // FoodBet (paris et votes) n'apparaît qu'une fois les paris ouverts au visiteur.
-  const items: NavItem[] = bets.access === 'locked' ? ITEMS : [...ITEMS, { to: '/paris', label: 'FoodBet', glyph: 'coin' }];
-
   const handleItemClick = (to: string) => {
-    if (location.pathname === to) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (location.pathname === to) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <nav className="fc-bottom-nav" aria-label="Navigation principale mobile">
-      {items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          onClick={() => handleItemClick(item.to)}
-          className={({ isActive }) => `fc-bnav-item${isActive ? ' is-active' : ''}`}
-        >
-          <span className="fc-bnav-icon">
-            <Glyph name={item.glyph} size={20} />
-            {item.to === '/paris' && bets.live === 'open' && <span className="fc-bnav-live" aria-label="Paris ouverts" />}
-          </span>
-          <span className="fc-bnav-label">{item.label}</span>
-        </NavLink>
-      ))}
-      {showFC27 && (
-        <NavLink
-          to="/fc27"
-          onClick={() => handleItemClick('/fc27')}
-          className={({ isActive }) => `fc-bnav-item fc-bnav-item--prepa${isActive ? ' is-active' : ''}`}
-        >
-          <span className="fc-bnav-icon">
-            <Glyph name="bolt" size={20} />
-          </span>
-          <span className="fc-bnav-label">FC 27</span>
-        </NavLink>
-      )}
+    <nav className="fc-bottom-nav tb-nav" aria-label="Navigation principale">
+      {ITEMS.map((item) => {
+        const extra = item.also?.some((p) => location.pathname.startsWith(p)) ?? false;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={() => handleItemClick(item.to)}
+            className={({ isActive }) => `fc-bnav-item${isActive || extra ? ' is-active' : ''}`}
+            aria-current={extra ? 'page' : undefined}
+          >
+            <span className="fc-bnav-icon">
+              <Glyph name={item.glyph} size={22} />
+              {item.to === '/paris' && (bets.live === 'open' || bets.live === 'voting') && <span className="fc-bnav-live" aria-label={bets.live === 'open' ? 'Paris ouverts' : 'Vote ouvert'} />}
+            </span>
+            <span className="fc-bnav-label">{item.label}</span>
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }
-

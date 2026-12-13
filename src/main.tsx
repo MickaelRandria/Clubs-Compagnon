@@ -39,6 +39,8 @@ import './styles/division.css';
 import './styles/cinematic.css';
 // Course au classement (/club/course) : classes cr-, matière propre, après le thème.
 import './styles/course.css';
+// Refonte « tribune » (maquette Codex) : la coque et les pages, en dernier.
+import './styles/tribune.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

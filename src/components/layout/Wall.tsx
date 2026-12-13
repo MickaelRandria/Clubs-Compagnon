@@ -1,11 +1,11 @@
 /**
- * Fond de page : un stade flouté, comme derrière les menus FIFA 17. Tout est en dégradés CSS
- * (styles/fifa17.css) : pas d'image à charger, et rien à recalculer pendant le défilement.
+ * Fond de page « tribune » : la photo du stade qui glisse lentement de droite à gauche
+ * (effet « Stade + relief » de la maquette). Figée si l'appareil réduit les animations.
  */
 export function Wall() {
   return (
-    <div className="fc-wall" aria-hidden="true">
-      <div className="fc-stadium" />
+    <div className="fc-wall tb-wall" aria-hidden="true">
+      <div className="tb-panorama" />
     </div>
   );
 }

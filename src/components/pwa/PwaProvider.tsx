@@ -55,6 +55,13 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Une nouvelle version repérée juste à l'ouverture de l'app s'applique d'elle-même : rien n'est
+  // encore saisi, et sans ça la PWA pouvait rester des jours sur l'ancienne version.
+  const openedAt = useRef(Date.now());
+  useEffect(() => {
+    if (needRefresh && navigator.onLine && Date.now() - openedAt.current < 15_000) void applyUpdate();
+  }, [needRefresh]);
+
   async function applyUpdate() {
     setUpdateError(false);
     try { await updateServiceWorker(true); }

@@ -303,6 +303,13 @@
 .tb-fc27-bar:empty { display: none; }
 .tb-app .fc-club-hub > a { text-decoration: none; color: #fff; }
 
+/* ---------- Bannières PWA (nouvelle version, hors connexion) ----------
+   Fixées au-dessus de la barre d'onglets : dans le flux, en haut de page, elles sortaient de l'écran
+   et personne ne voyait « Mettre à jour ». */
+.pwa-banner { position: fixed; left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), calc(var(--tb-col) - 24px)); box-sizing: border-box;
+  bottom: calc(var(--tb-nav-h) + env(safe-area-inset-bottom, 0px) + 8px); z-index: 1100; padding: 12px 14px;
+  background: #0b2a7a; border: 0; box-shadow: inset 4px 0 var(--tb-sky), 0 8px 24px #0008; }
+
 /* ---------- FoodBet sous le menu commun ----------
    Ses écrans restent montés à part (portail) mais se posent entre l'en-tête et la barre
    d'onglets, dans la colonne de l'app, au lieu de couvrir tout l'écran. */

@@ -3,9 +3,10 @@ import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { divisionLabel } from '../../shared/division';
 import { levelDivision, SR_DIVISIONS, SR_SURVEY_DATE, SR_TOP100, SR_WORLD_BEST, type Strength } from '../../shared/skill-rating';
 import type { Club, Match } from '../../shared/types';
-import { useClub, useMatches } from '../api/queries';
+import { useClub, useCourse, useMatches } from '../api/queries';
 import { AveragesTile } from '../components/stats/AveragesTile';
 import { CourseSection } from '../components/course/CourseSection';
+import { HRow, LinkChips, Shirt, WideLink } from '../components/tribune/bits';
 import { ProgressionSection } from '../components/division/ProgressionSection';
 import { CareerTile } from '../components/stats/CareerTile';
 import { GoalsChart } from '../components/stats/GoalsChart';
@@ -56,13 +57,9 @@ export function ClubView() {
         const c = club.data!;
         if (!current) return <ClubHub club={c} />;
         return (
-          <div className="fc-view">
-            <nav className="fc-tabs fc-tabs--sm fc-club-tabs" aria-label="Sections du club">
-              {CLUB_SECTIONS.filter((s) => s.id !== 'identite' || hasIdentity(c)).map((s) => (
-                <Link key={s.id} to={`/club/${s.id}`} className={`fc-tab${s.id === current.id ? ' is-active' : ''}`}
-                  aria-current={s.id === current.id ? 'page' : undefined}>{s.label}</Link>
-              ))}
-            </nav>
+          <div className="fc-view tb-stack">
+            <LinkChips label="Sections du club" current={current.id}
+              items={CLUB_SECTIONS.filter((s) => s.id !== 'identite' || hasIdentity(c)).map((s) => [s.id, s.label, `/club/${s.id}`])} />
             {current.id === 'progression' && <ProgressionSection club={c} matches={matches.data!} />}
             {current.id === 'niveau' && <><Level club={c} /><Ranking club={c} /><Rivals club={c} /></>}
             {current.id === 'bilan' && <><Record club={c} matches={matches.data!} /><Honours club={c} /></>}
@@ -77,39 +74,71 @@ export function ClubView() {
 
 const hasIdentity = (c: Club) => Boolean(c.kits || c.stadium);
 
-/** Sommaire : une tuile par sous-page, avec le chiffre qui donne envie d'y aller. */
-function ClubHub({ club: c }: { club: Club }) {
+/** La coupe : division jouée, points vers la montée (ou série finale), jauge. */
+function Promotion({ club: c, link = false }: { club: Club; link?: boolean }) {
   const p = c.progress;
-  const division = p?.division ?? c.season?.division ?? null;
-  const progress = !p || p.status !== 'tracking' || p.division <= 1
-    ? { value: division === null ? '—' : divisionLabel(division), sub: `${c.promotions} montées · ${c.relegations} descentes` }
-    : p.seriesStarted
-      ? { value: `${p.streak}/${p.streakNeeded}`, sub: `Série finale vers l'${divisionLabel(p.division - 1)}` }
-      : { value: `${p.points}/${p.target} pts`, sub: `${divisionLabel(p.division)} → ${divisionLabel(p.division - 1)} · ${p.chances} chance${p.chances > 1 ? 's' : ''}` };
-  const level = levelDivision(c.skillRating);
-  const tiles = [
-    { id: 'progression', label: 'Progression', ...progress },
-    { id: 'niveau', label: 'Niveau', value: `${c.skillRating}`, sub: `Skill rating${level === null ? '' : ` · niveau ${divisionLabel(level)}`} · classement, adversaires` },
-    { id: 'bilan', label: 'Bilan', value: `${c.gamesPlayed} matchs`, sub: `${c.wins} V · ${c.draws} N · ${c.losses} D · palmarès` },
-    { id: 'course', label: 'Course', value: 'Qui mène ?', sub: 'Buts, passes D. et victoires en courbes · forme du club' },
-    ...(hasIdentity(c) ? [{ id: 'identite', label: 'Identité', value: c.stadium ?? 'Maillots', sub: c.kits ? 'Stade et maillots' : 'Stade' }] : []),
-  ];
+  const division = p?.division ?? c.season?.division ?? c.bestDivision;
+  const tracking = p && p.status === 'tracking' && p.division > 1;
+  const next = tracking ? divisionLabel(p.division - 1).replace('Division ', 'D') : null;
+  const [value, of, fill] = !tracking ? [c.promotions, `montée${c.promotions > 1 ? 's' : ''}`, null]
+    : p.seriesStarted ? [p.streak, `/ ${p.streakNeeded} V`, p.streak / Math.max(1, p.streakNeeded)]
+      : [p.points, `/ ${p.target} pts`, p.points / Math.max(1, p.target)];
+  const left = tracking ? Math.max(0, p.target - p.points) : 0;
+  const body = (
+    <>
+      <img src="/images/tribune/coupe.webp" alt="" />
+      <span className="tb-tag">{next ? `Objectif ${next}` : 'Division'}</span>
+      <strong>{division != null ? divisionLabel(division) : 'Division'}</strong>
+      <span className="tb-points">{value} <b>{of}</b></span>
+      {fill !== null && <span className="tb-meter" style={{ ['--fill' as string]: `${Math.min(100, fill * 100)}%` }} />}
+      <small>{!tracking ? `${c.relegations} descente${c.relegations > 1 ? 's' : ''}`
+        : p.targetReached ? 'Objectif atteint' : p.seriesStarted ? `Série finale vers la ${next}` : `${left} pt${left > 1 ? 's' : ''} avant la montée`}</small>
+    </>
+  );
+  return link ? <Link to="/club/progression" className="tb-promotion tb-relief">{body}</Link> : <div className="tb-promotion">{body}</div>;
+}
+
+/** Sommaire en salons : la coupe, la saison FC 27, niveau et bilan, l'identité, les archives, la Nuit Inhouse. */
+function ClubHub({ club: c }: { club: Club }) {
+  const course = useCourse();
+  const archived = course.data?.matches.length;
+  const kit = c.kits?.home;
   return (
-    <div className="fc-view">
-      <div className="fc-club-head">
-        <h1 className="fc-title fc-title--lg">{c.name}</h1>
-        <span className="fc-muted">{[c.region, c.reputation].filter(Boolean).join(' · ')}</span>
-      </div>
-      <nav className="fc-club-hub" aria-label="Sections du club">
-        {tiles.map((t, i) => (
-          <Link key={t.id} to={`/club/${t.id}`} className={`fc-block fc-club-hub-tile${i === 0 ? ' is-main' : ''}`}>
-            <span className="fc-dv-label">{t.label}</span>
-            <b>{t.value}</b>
-            <small>{t.sub}</small>
-            <span className="fc-club-hub-go" aria-hidden="true">→</span>
-          </Link>
-        ))}
-      </nav>
+    <div className="tb-grid fc-club-hub">
+      <Promotion club={c} link />
+      <Link to="/fc27" className="tb-lounge tb-prep tb-relief">
+        <img src="/images/ui/player-cutout.webp" alt="" />
+        <strong>Saison <i>FC 27</i></strong>
+        <small>Fiches, effectif et rapport</small>
+      </Link>
+      <Link to="/club/niveau" className="tb-lounge tb-half tb-level tb-relief">
+        <img src="/favicon.svg" alt="" />
+        <b>Niveau</b>
+        <strong>{c.skillRating.toLocaleString('fr-FR')}</strong>
+        <small>Skill rating du club</small>
+      </Link>
+      <Link to="/club/bilan" className="tb-lounge tb-half tb-record tb-relief">
+        <b>Bilan et palmarès</b>
+        <strong>{c.gamesPlayed} <i>matchs</i></strong>
+        <small>{c.wins} V · {c.draws} N · {c.losses} D</small>
+      </Link>
+      {hasIdentity(c) && (
+        <Link to="/club/identite" className="tb-lounge tb-kitroom tb-relief">
+          <Shirt code="F" base={kit?.[0] ?? '#195340'} stripe={kit?.[1] ?? '#37e1bd'} />
+          <strong>Identité</strong>
+          <small>{c.stadium ? `${c.stadium} · maillots` : 'Stade et maillots'}</small>
+        </Link>
+      )}
+      <Link to="/club/course" className="tb-lounge tb-course tb-relief">
+        <span className="tb-race-icon" aria-hidden="true"><i /><i /><i /></span>
+        <strong>Course</strong>
+        <small>Qui mène ? Buts, passes D. et victoires en courbes</small>
+      </Link>
+      <WideLink to="/matchs/archives">{archived ? `${archived} matchs archivés` : 'Matchs archivés'}</WideLink>
+      <Link to="/playoffs" className="tb-lounge tb-archive tb-relief">
+        <strong>Nuit Inhouse</strong>
+        <small>Archives des playoffs</small>
+      </Link>
     </div>
   );
 }
@@ -299,22 +328,18 @@ function Honours({ club }: { club: Club }) {
 
 function Identity({ club }: { club: Club }) {
   if (!club.kits && !club.stadium) return null;
-  const kits = club.kits ? ([['Domicile', club.kits.home], ['Extérieur', club.kits.away], ['Third', club.kits.third]] as const) : [];
+  const kits = club.kits ? ([['Domicile', club.kits.home], ['Extérieur', club.kits.away], ['Troisième', club.kits.third]] as const) : [];
   return (
-    <section id="identite" className="fc-club-section" aria-label="Identité">
-      <h2 className="fc-section-head">Identité <small>{club.stadium ?? ''}</small></h2>
-      {kits.length > 0 && (
-        <div className="fc-block fc-marine fc-kits">
-          {kits.map(([label, colors]) => (
-            <span key={label} className="fc-kit">
-              <span className="fc-kit-swatch" aria-hidden="true">
-                {colors.map((color, i) => <i key={i} style={{ background: color }} />)}
-              </span>
-              {label}
-            </span>
-          ))}
+    <section id="identite" className="tb-stack" aria-label="Identité">
+      <HRow title="Identité" aside={club.region} />
+      {club.stadium && <div className="tb-stadium"><h2>{club.stadium}</h2><small>Notre stade dans EA FC</small></div>}
+      {kits.map(([label, colors]) => (
+        <div key={label} className="tb-line tb-kit">
+          <Shirt code="F" base={colors[0] ?? '#174ac8'} stripe={colors[1] ?? '#83dcff'} />
+          <span className="tb-copy"><strong>{label}</strong></span>
+          <span className="tb-kit-swatch" aria-hidden="true">{colors.map((color, i) => <i key={i} style={{ background: color }} />)}</span>
         </div>
-      )}
+      ))}
     </section>
   );
 }

@@ -258,13 +258,58 @@
 .tb-formbars span { font: 700 1rem/1 var(--fc-display); }
 .tb-formbars small { margin: 0; font-size: .72rem; }
 
+/* ---------- Club : la coupe et les salons ---------- */
+.tb-promotion, .tb-lounge { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 15px; color: #fff; text-decoration: none; }
+.tb-promotion { min-height: clamp(180px, 50cqw, 235px); clip-path: polygon(0 0, 100% 0, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+  background: linear-gradient(105deg, #1846f5 35%, #1657ff8a), url(/images/tribune/stade.webp) center 80% / cover; }
+.tb-promotion::before, .tb-prep::before { content: ''; position: absolute; inset: 0; z-index: -2;
+  background: repeating-linear-gradient(125deg, #85ddff88 0 1px, transparent 2px 7px) right top / 43% 90% no-repeat, linear-gradient(125deg, transparent 49%, #092eae88 49% 54%, transparent 54% 56%, #89caff61 56% 57%, transparent 57%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 32%, #000); mask-image: linear-gradient(90deg, transparent 32%, #000); }
+.tb-promotion img { position: absolute; z-index: -1; bottom: -7%; right: -4%; width: 54%; max-width: 280px; transform: rotate(9deg); filter: drop-shadow(-6px 3px 9px #041e79aa); }
+.tb-promotion strong, .tb-lounge strong, .tb-lounge > b { margin-top: 8px; font: 800 clamp(1.9rem, 8.7cqw, 2.55rem)/1 var(--fc-display); text-transform: uppercase; }
+.tb-points { margin-top: 3px; font: 800 2.65rem/1 var(--fc-display); white-space: nowrap; }
+.tb-points b { font-size: 1.3rem; }
+.tb-promotion .tb-meter { width: 46%; margin: 8px 0 6px; }
+.tb-promotion small, .tb-lounge small { margin-top: 4px; font-weight: 600; color: #fff; font-size: .9rem; }
+.tb-lounge { min-height: 98px; background: #0b1c42; }
+.tb-lounge strong { margin: 0; font-size: 1.65rem; }
+.tb-lounge i { font-style: normal; color: var(--tb-sky); }
+.tb-lounge > b { margin: 0 0 6px; font: 700 .95rem var(--fc-display); letter-spacing: .035em; color: var(--tb-sky); }
+.tb-prep { min-height: 106px; background: linear-gradient(115deg, #071736 39%, #1d4b8cb0), url(/images/tribune/stade.webp) 50% 64% / cover; }
+.tb-prep img { position: absolute; top: 2%; right: -5%; height: 163%; z-index: -1; }
+.tb-prep strong { font-style: italic; font-size: 2.1rem; }
+.tb-lounge.tb-half { min-height: 116px; padding: 12px 13px; }
+.tb-lounge.tb-half strong { font-size: 2rem; white-space: nowrap; }
+.tb-lounge.tb-half i { font: 700 1rem var(--fc-display); color: #fff; text-transform: uppercase; }
+.tb-level { background: linear-gradient(125deg, #09193b 45%, #245abe); }
+.tb-level img { position: absolute; right: -14%; bottom: -10%; height: 86%; opacity: .48; z-index: -1; transform: rotate(12deg); }
+.tb-record { background: linear-gradient(125deg, #0b1b38 36%, #07143466), linear-gradient(0deg, #051330c7, #07316d55), url(/images/tribune/stade.webp) left center / cover; }
+.tb-kitroom { background: linear-gradient(100deg, #071932 20%, #0821579c), url(/images/tribune/stade.webp) left 75% / cover; }
+.tb-kitroom .tb-shirt { position: absolute; right: 4%; top: 4%; height: 107%; width: auto; z-index: -1; transform: rotate(11deg); filter: drop-shadow(-4px 6px 6px #040e2c99); }
+.tb-course { padding-left: 62px; background: linear-gradient(110deg, #0b1c42 55%, #1846f5); }
+.tb-course .tb-race-icon { position: absolute; left: 16px; top: calc(50% - 10px); }
+.tb-archive { min-height: 120px; background: linear-gradient(90deg, #06112afc 10%, #081634bb 43%, #0d1d3414), url(/inhouse.jpg) center 48% / cover; }
+.tb-stadium { padding: 142px 15px 15px; color: #fff; background: linear-gradient(0deg, var(--tb-ink), transparent 58%), url(/images/tribune/stade.webp) center / cover; }
+.tb-stadium h2 { margin: 0; font: 800 1.65rem/1.05 var(--fc-display); text-transform: uppercase; }
+.tb-stadium small { display: block; margin-top: 4px; color: var(--tb-grey); }
+.tb-kit { gap: 12px; }
+.tb-kit .tb-shirt { width: 48px; height: 48px; flex: none; }
+.tb-kit-swatch { display: flex; margin-left: auto; }
+.tb-kit-swatch i { width: 18px; height: 18px; box-shadow: inset 0 0 0 1px #ffffff30; }
+/* FC 27 : l'en-tête et les étapes passent en tribune, le stade reste visible derrière. */
+.tb-app .fc-view--fc27 .fc27-backdrop { display: none; }
+.tb-fc27 > .tb-hrow, .tb-fc27 > .tb-chips { margin-bottom: 7px; }
+.tb-fc27-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 7px; }
+.tb-fc27-bar:empty { display: none; }
+.tb-app .fc-club-hub > a { text-decoration: none; color: #fff; }
+
 /* ---------- Effet relief : la carte suit le doigt ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .tb-relief { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .34s cubic-bezier(.15, .83, .3, 1.14); }
   .tb-relief.is-lit { transform: perspective(760px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(4px); transition-duration: 95ms; z-index: 3; }
   .tb-relief.is-held { transform: perspective(760px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(-6px); outline: 1px solid #82cdff9c; outline-offset: -1px; }
-  .tb-relief :is(.tb-hero-art, .tb-cutout, .tb-crest, .tb-rival, .tb-coin) { transition: translate .29s ease, scale .25s ease; }
-  .tb-relief.is-lit :is(.tb-hero-art, .tb-cutout, .tb-crest, .tb-rival, .tb-coin) { translate: var(--depth-x) var(--depth-y); scale: 1.04; transition-duration: .12s; }
+  .tb-relief :is(.tb-hero-art, .tb-cutout, .tb-crest, .tb-rival, .tb-coin, .tb-promotion img, .tb-lounge img, .tb-kitroom .tb-shirt) { transition: translate .29s ease, scale .25s ease; }
+  .tb-relief.is-lit :is(.tb-hero-art, .tb-cutout, .tb-crest, .tb-rival, .tb-coin, .tb-promotion img, .tb-lounge img, .tb-kitroom .tb-shirt) { translate: var(--depth-x) var(--depth-y); scale: 1.04; transition-duration: .12s; }
   .tb-board, .tb-band, .tb-hero, .tb-promotion { animation: tb-appear .24s ease-out both; }
   @keyframes tb-appear { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
@@ -272,6 +317,9 @@
 .tb-app :is(a, button):focus-visible { outline: 3px solid var(--tb-gold); outline-offset: -3px; }
 
 @container (max-width: 350px) {
+  .tb-lounge.tb-half { padding-inline: 10px; }
+  .tb-lounge.tb-half small { font-size: .81rem; }
+  .tb-prep img { right: -13%; }
   .tb-squad-tools label { padding: 0 6px; gap: 4px; }
   .tb-player-banner { padding-left: 10px; }
   .tb-coin { display: none; }
